@@ -15,11 +15,14 @@ fp-lib-table.lck
 *-save.pro
 *-save.kicad_pcb
 _autosave-*
+*.kicad_prl
 
-# Autorouter intermediate scratch files
+# Autorouter & KiBot / SKiDL intermediate scratch files
 *.dsn
 *.ses
 freerouting.log
+gerbers_tmp/
+skidl_REPL.*
 
 # OS & editor artifacts
 .DS_Store

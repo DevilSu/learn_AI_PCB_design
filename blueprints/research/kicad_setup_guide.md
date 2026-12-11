@@ -1,4 +1,4 @@
-# <span style="color: #88C0D0;">**AI-Driven KiCad 9 PCB Design Toolchain Setup Guide**</span>
+# <span style="color: #88C0D0;">**AI-Driven KiCad 10 PCB Design Toolchain Setup Guide**</span>
 
 ### <span style="color: #81A1C1;">**Filename:** `kicad_setup_guide.md`</span>
 
@@ -6,65 +6,74 @@
 | :--- | :--- |
 | <span style="color: #EBCB8B;">**Author**</span> | devilsu |
 | <span style="color: #EBCB8B;">**Created**</span> | 2026-11-19 17:08 PST |
-| <span style="color: #EBCB8B;">**Modified**</span> | 2026-11-19 17:43 PST |
-| <span style="color: #EBCB8B;">**Version**</span> | v1.3.0 |
-| <span style="color: #EBCB8B;">**Status**</span> | <span style="color: #A3BE8C;">**Active Reference & Setup Guide**</span> |
+| <span style="color: #EBCB8B;">**Modified**</span> | 2026-12-09 19:39 PST |
+| <span style="color: #EBCB8B;">**Version**</span> | v2.0.0 |
+| <span style="color: #EBCB8B;">**Status**</span> | <span style="color: #A3BE8C;">**Locked Dec 2026 Reference & Setup Guide**</span> |
 | <span style="color: #EBCB8B;">**OS / Architecture**</span> | Ubuntu 26.04.1 LTS (`resolute`, `x86_64`) |
-| <span style="color: #EBCB8B;">**APT KiCad Candidate**</span> | `kicad 9.0.8+dfsg-1` (Official Ubuntu `universe` repo — no PPA needed) |
-| <span style="color: #EBCB8B;">**System Python**</span> | `Python 3.14.4` (`/usr/bin/python3`, matches APT `libpython3.14` linkage) |
-| <span style="color: #EBCB8B;">**Workspace Python Standard**</span> | `setup_env.sh` + `python3 -m venv --system-site-packages .venv` + `requirements.txt` (matches `mic_arr_spatial`, `realtime_anc`, and `mic_arr_v2`) |
-| <span style="color: #EBCB8B;">**Pre-installed Utilities**</span> | `python3.14-venv`, `pip3`, `pdftoppm`, NVIDIA GPU driver (`.nv`) |
+| <span style="color: #EBCB8B;">**Locked KiCad Target**</span> | `KiCad 10.0.x` via Official PPA (`ppa:kicad/kicad-10.0-releases`, verified live for `resolute`) |
+| <span style="color: #EBCB8B;">**System Runtimes**</span> | `Python 3.14.4` (`/usr/bin/python3`), `Node.js v22.22.1`, `npm 9.2.0`, `agy` CLI (`~/.local/bin/agy`) |
+| <span style="color: #EBCB8B;">**Global MCP & Skills**</span> | `pcbparts.dev` HTTP MCP + `mixelpixx/KiCAD-MCP-Server` (`~/.gemini/config/mcp_config.json`) + `aklofas/kicad-happy` |
+| <span style="color: #EBCB8B;">**Default Fab Baseline**</span> | JLCPCB Standard PCBA (`0.15 mm` / `6 mil` trace-space, `0.3/0.6 mm` vias, `JLC04161H-7628` 4L stackup, `KiBot` BOM/CPL) |
 
 ---
 
 ## <span style="color: #88C0D0;">**Table of Contents**</span>
 - [<span style="color: #88C0D0;">**1. Architecture Overview & Native APT Requirement**</span>](#1-architecture-overview--native-apt-requirement)
-  - [<span style="color: #81A1C1;">1.1 Native APT vs. Sandboxed Builds</span>](#11-native-apt-vs-sandboxed-builds)
-  - [<span style="color: #81A1C1;">1.2 Toolchain Dataflow Diagram</span>](#12-toolchain-dataflow-diagram)
+  - [<span style="color: #81A1C1;">1.1 Native PPA APT vs. Sandboxed Builds</span>](#11-native-ppa-apt-vs-sandboxed-builds)
+  - [<span style="color: #81A1C1;">1.2 Locked 6-Layer Toolchain Dataflow Diagram</span>](#12-locked-6-layer-toolchain-dataflow-diagram)
 - [<span style="color: #88C0D0;">**2. Step-by-Step Host Setup Process**</span>](#2-step-by-step-host-setup-process)
-  - [<span style="color: #81A1C1;">2.1 Install Native KiCad 9 & Component Libraries (`apt`)</span>](#21-install-native-kicad-9--component-libraries-apt)
-  - [<span style="color: #81A1C1;">2.2 Configure Python PCB Environment (`setup_env.sh` & `requirements.txt`)</span>](#22-configure-python-pcb-environment-setup_envsh--requirementstxt)
-  - [<span style="color: #81A1C1;">2.3 Install Visual Inspection, Autorouting & Fab Helpers</span>](#23-install-visual-inspection-autorouting--fab-helpers)
-  - [<span style="color: #81A1C1;">2.4 Initialize Global Library Tables & Run Smoke Verification</span>](#24-initialize-global-library-tables--run-smoke-verification)
-- [<span style="color: #88C0D0;">**3. Setup Tiers & Capability Comparison**</span>](#3-setup-tiers--capability-comparison)
-  - [<span style="color: #81A1C1;">3.1 Side-by-Side Metric & Capability Matrix</span>](#31-side-by-side-metric--capability-matrix)
-  - [<span style="color: #81A1C1;">3.2 Per-Add-On Storage Breakdown & Hybrid Option</span>](#32-per-add-on-storage-breakdown--hybrid-option)
+  - [<span style="color: #81A1C1;">2.1 Install Native KiCad 10, 3D STEP Libraries & System Helpers (`apt`)</span>](#21-install-native-kicad-10-3d-step-libraries--system-helpers-apt)
+  - [<span style="color: #81A1C1;">2.2 Install Global MCP Servers & `kicad-happy` Skills</span>](#22-install-global-mcp-servers--kicad-happy-skills)
+  - [<span style="color: #81A1C1;">2.3 Configure Workspace Python Environment (`sw/common/setup_env.sh`)</span>](#23-configure-workspace-python-environment-swcommonsetup_envsh)
+  - [<span style="color: #81A1C1;">2.4 Install Headless `Freerouting` & Initialize KiCad 10 Library Tables</span>](#24-install-headless-freerouting--initialize-kicad-10-library-tables)
+  - [<span style="color: #81A1C1;">2.5 Run End-to-End CLI & MCP Smoke Verification</span>](#25-run-end-to-end-cli--mcp-smoke-verification)
+- [<span style="color: #88C0D0;">**3. Locked Toolchain Summary & Storage Footprint**</span>](#3-locked-toolchain-summary--storage-footprint)
+  - [<span style="color: #81A1C1;">3.1 Locked Component Matrix</span>](#31-locked-component-matrix)
+  - [<span style="color: #81A1C1;">3.2 Deferred Optional Add-Ons</span>](#32-deferred-optional-add-ons)
 
 ---
 
 ## <span style="color: #88C0D0;">**1. Architecture Overview & Native APT Requirement**</span>
 
-### <span style="color: #81A1C1;">**1.1 Native APT vs. Sandboxed Builds**</span>
+### <span style="color: #81A1C1;">**1.1 Native PPA APT vs. Sandboxed Builds**</span>
 
 > [!IMPORTANT]
-> **Install KiCad natively via `apt` — NOT via Snap or Flatpak.**
-> Containerized Snap/Flatpak builds sandbox the filesystem and trap KiCad's C++ `pcbnew` Python module inside an isolated runtime. Native `apt` installation exposes `/usr/bin/kicad-cli` globally and installs `pcbnew` directly into `/usr/lib/python3/dist-packages` for `Python 3.14`.
+> **Install KiCad 10 natively via the official KiCad `apt` PPA — NOT via Snap or Flatpak.**
+> Containerized Snap/Flatpak builds sandbox the filesystem and trap KiCad's Python/IPC bindings inside an isolated container. Installing `KiCad 10.0.x` natively from `ppa:kicad/kicad-10.0-releases` exposes `/usr/bin/kicad-cli` globally, links `pcbnew` directly into `/usr/lib/python3/dist-packages`, unlocks KiCad 10 assembly variants and lean STEP-only 3D models, and ensures full compatibility with `mixelpixx/KiCAD-MCP-Server` and `aklofas/kicad-happy`.
 
-### <span style="color: #81A1C1;">**1.2 Toolchain Dataflow Diagram**</span>
+### <span style="color: #81A1C1;">**1.2 Locked 6-Layer Toolchain Dataflow Diagram**</span>
 
 ```mermaid
 flowchart LR
-    subgraph GEN ["1. Authoring & Libraries (.venv)"]
-        PY["Python .venv (circuit-synth / kicad-sch-api / kiutils / SKiDL + pcbnew)"]
-        LCSC["easyeda2kicad (LCSC Symbols & Footprints)"]
+    subgraph MCP ["1. Global Antigravity MCP & Skills"]
+        PARTS["pcbparts.dev MCP (JLCPCB Basic, Lifecycle, 470 Ref Boards)"]
+        KMCP["KiCAD-MCP-Server (~/.local/share/kicad-mcp-server)"]
+        HAPPY["aklofas/kicad-happy (Power Tree, Divider, ESD, EMC, SPICE)"]
     end
 
-    subgraph CORE ["2. Native KiCad 9 Core"]
-        FILES["Project Files (.kicad_sch / .kicad_pcb)"]
-        CLI["kicad-cli + KiBot (ERC, DRC, STEP, JLCPCB Fab ZIP)"]
-        SPICE["libngspice0 (Headless Circuit Sim)"]
+    subgraph PYENV ["2. Workspace Python (.venv)"]
+        PY["sw/common/setup_env.sh (pcbnew / kipy / kiutils / SKiDL)"]
+        LCSC["easyeda2kicad + KiBot (LCSC Fallback & JLCPCB Fab ZIP)"]
     end
 
-    subgraph ROUTE ["3. Routing & Visual Loop"]
-        FREE["Freerouting CPU / OrthoRoute GPU"]
+    subgraph CORE ["3. Native KiCad 10 Core"]
+        FILES["Project Files (.kicad_pro / .kicad_sch / .kicad_pcb)"]
+        CLI["kicad-cli 10.0.x (ERC, DRC, STEP, Gerbers, 3D Render)"]
+    end
+
+    subgraph ROUTE ["4. Routing & Visual Audit"]
+        FREE["Freerouting CLI (~/.local/share/freerouting)"]
         IMG["rsvg-convert / pdftoppm (PNG Visual Audit)"]
     end
 
-    LCSC -->|"Custom Parts"| PY
-    PY -->|"Generate & Place"| FILES
-    FILES <-->|"DSN / SES or IPC"| FREE
-    FILES -->|"Validate & Export"| CLI
-    FILES -->|"Netlist Sim"| SPICE
+    PARTS -->|"Sourcing & Pinouts"| KMCP
+    PARTS -->|"Sourcing & Pinouts"| PY
+    KMCP -->|"Readable Schematics & Edits"| FILES
+    PY -->|"Parametric Array Placement"| FILES
+    FILES <-->|"Specctra DSN / SES"| FREE
+    FILES -->|"Physics & EMC Audit"| HAPPY
+    FILES -->|"Headless ERC / DRC / 3D"| CLI
+    FILES -->|"JLCPCB BOM + Rotated CPL"| LCSC
     CLI -->|"SVG / PDF / 3D PNG"| IMG
 ```
 
@@ -72,56 +81,92 @@ flowchart LR
 
 ## <span style="color: #88C0D0;">**2. Step-by-Step Host Setup Process**</span>
 
-### <span style="color: #81A1C1;">**2.1 Install Native KiCad 9 & Component Libraries (`apt`)**</span>
+### <span style="color: #81A1C1;">**2.1 Install Native KiCad 10, 3D STEP Libraries & System Helpers (`apt`)**</span>
 
-Ubuntu 26.04 ships <span style="color: #EBCB8B;">**KiCad 9.0.8**</span> natively in `universe`, compiled with OpenCASCADE (`STEP` 3D export), `libngspice0` (SPICE simulation), and `Python 3.14` bindings.
+Add the official KiCad 10 release PPA for Ubuntu 26.04 (`resolute`) and install `kicad`, `kicad-libraries`, `kicad-packages3d`, `librsvg2-bin` (`rsvg-convert` for 2D SVG-to-PNG visual audits), and `default-jre-headless` (`OpenJDK 25` for headless `Freerouting`):
 
-1. <span style="color: #EBCB8B;">**Core package + schematic symbols, footprints, and templates**</span> (~135 MB binary + standard 2D libraries):
-   ```bash
-   sudo apt update
-   sudo apt install kicad kicad-libraries
-   ```
-2. <span style="color: #EBCB8B;">**Optional 3D mechanical models (`kicad-packages3d`)**</span>:
-   ```bash
-   sudo apt install kicad-packages3d
-   ```
+```bash
+sudo add-apt-repository -y ppa:kicad/kicad-10.0-releases
+sudo apt update
+sudo apt install -y kicad kicad-libraries kicad-packages3d librsvg2-bin default-jre-headless
+```
 
 > [!NOTE]
-> `kicad-packages3d` is a ~361 MB download (~4.8 GB unpacked on disk). It is optional for 2D PCB fabrication (Gerbers/drills/CPL), but required if you want populated 3D `STEP` mechanical exports or photorealistic `kicad-cli pcb render` board images with 3D component bodies.
+> **Desktop Session Tip:** On Ubuntu 26.04, headless `kicad-cli` runs identically under Wayland or X11. When launching the interactive KiCad 10 desktop GUI for manual inspection, an X11 session avoids known Wayland window/focus quirks.
 
-### <span style="color: #81A1C1;">**2.2 Configure Python PCB Environment (`setup_env.sh` & `requirements.txt`)**</span>
+### <span style="color: #81A1C1;">**2.2 Install Global MCP Servers & `kicad-happy` Skills**</span>
 
-Your existing convention across `mic_arr_spatial`, `realtime_anc`, and `mic_arr_v2` (`python3 -m venv --system-site-packages .venv` + `pip install -r requirements.txt`) works out of the box with `apt` KiCad: `--system-site-packages` exposes `/usr/lib/python3/dist-packages/pcbnew.py` inside `.venv`, while `requirements.txt` keeps pure-Python CAD packages isolated per project or `hw/subprojects/<board>/` directory.
+All global AI hardware integrations live in user space (`~/.local/share/` and `~/.gemini/`) so both `learn_AI_PCB_design` and `mic_arr_v2` inherit them automatically without `sudo`:
 
-1. <span style="color: #EBCB8B;">**Create `requirements.txt` in your PCB project/subproject directory**</span>:
-   - `kicad-sch-api` & `circuit-synth`: MIT-licensed Python libraries for generating <span style="color: #EBCB8B;">**clean, Manhattan-wired, human-readable `.kicad_sch` schematics**</span> with native format preservation and bidirectional KiCad sync.
-   - `kiutils`: Low-level Python dataclasses for parsing/modifying `.kicad_pcb`, `.kicad_mod` footprints, and library tables.
-   - `skidl`: Python HDL-style netlist authoring and programmatic electrical rule checking.
-   - `kicad-python`: Official KiCad 9 IPC API client (`kipy`) for live interaction when the KiCad GUI is open.
-   - `easyeda2kicad`: CLI/library fetcher for importing symbols, footprints, and 3D models directly by LCSC part number (`easyeda2kicad --full --lcsc_id=C2040`).
-   - `kibot` & `InteractiveHtmlBom`: Optional declarative pre-flight + turnkey JLCPCB/PCBWay Gerber/BOM/CPL archive packager and interactive HTML assembly viewer.
+1. <span style="color: #EBCB8B;">**Install `aklofas/kicad-happy` globally via Antigravity CLI (`agy`)**</span>:
+   ```bash
+   agy plugin install https://github.com/aklofas/kicad-happy.git
+   ```
+2. <span style="color: #EBCB8B;">**Clone & build `mixelpixx/KiCAD-MCP-Server` into `~/.local/share/kicad-mcp-server`**</span> (using your pre-installed `Node.js v22.22.1` and system Python):
+   ```bash
+   mkdir -p ~/.local/share
+   git clone https://github.com/mixelpixx/KiCAD-MCP-Server.git ~/.local/share/kicad-mcp-server
+   cd ~/.local/share/kicad-mcp-server
+   python3 -m venv --system-site-packages .venv
+   .venv/bin/pip install --upgrade pip
+   .venv/bin/pip install -r requirements.txt
+   npm install
+   npm run build
+   ```
+3. <span style="color: #EBCB8B;">**Register `pcbparts` and `kicad` globally in `~/.gemini/config/mcp_config.json`**</span>:
+   ```json
+   {
+     "mcpServers": {
+       "pcbparts": {
+         "serverUrl": "https://pcbparts.dev/mcp"
+       },
+       "kicad": {
+         "command": "node",
+         "args": [
+           "/home/devilsu/.local/share/kicad-mcp-server/dist/index.js"
+         ],
+         "env": {
+           "NODE_ENV": "production",
+           "LOG_LEVEL": "info",
+           "PYTHONPATH": "/usr/lib/python3/dist-packages",
+           "PYTHON_EXECUTABLE": "/home/devilsu/.local/share/kicad-mcp-server/.venv/bin/python"
+         }
+       }
+     }
+   }
+   ```
+
+### <span style="color: #81A1C1;">**2.3 Configure Workspace Python Environment (`sw/common/setup_env.sh`)**</span>
+
+Following the standard `setup_env.sh` + `python3 -m venv --system-site-packages .venv` pattern across `mic_arr_spatial`, `realtime_anc`, and `mic_arr_v2`, shared parametric layout, ERC, LCSC fallback, and `KiBot` manufacturing scripts use `sw/common/`:
+
+1. <span style="color: #EBCB8B;">**`sw/common/requirements.txt`**</span>:
+   - `kicad-python`: Official KiCad 10 IPC API client (`kipy`).
+   - `kiutils`: Low-level Python dataclasses for `.kicad_pcb`, `.kicad_mod`, and library table manipulation.
+   - `skidl`: Programmatic circuit netlist & Python-side ERC helper.
+   - `easyeda2kicad`: Local CLI/library fallback for importing LCSC `Cxxxx` symbols, footprints, and 3D STEP models into `hw/common/` or subproject libraries.
+   - `kibot` & `InteractiveHtmlBom`: Declarative pre-flight + turnkey JLCPCB Standard PCBA Gerber/BOM/CPL packager (with automatic `JLC-rotations` pick-and-place correction) and interactive HTML assembly viewer.
    ```text
-   kicad-sch-api
-   circuit-synth
+   kicad-python
    kiutils
    skidl
-   kicad-python
    easyeda2kicad
+   lxml
    kibot
-   InteractiveHtmlBom
    ```
-2. <span style="color: #EBCB8B;">**Create `setup_env.sh` (matching your existing project template)**</span>:
+   *(Note: `InteractiveHtmlBom` is installed via `pip install --no-deps InteractiveHtmlBom` in `setup_env.sh` so it uses Ubuntu `apt`'s pre-compiled `python3-wxgtk4.0` from `kicad` rather than compiling `wxPython` from source on `Python 3.14`.)*
+2. <span style="color: #EBCB8B;">**`sw/common/setup_env.sh`**</span>:
    ```bash
    #!/bin/bash
    # ==============================================================================
-   # Setup virtual environment and dependencies for KiCad PCB automation
+   # Setup virtual environment and dependencies for KiCad 10 PCB automation
    # ==============================================================================
    set -e
 
    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
    VENV_DIR="${SCRIPT_DIR}/.venv"
 
-   echo "=== Setting up KiCad Python virtual environment ==="
+   echo "=== Setting up KiCad 10 Python virtual environment ==="
    if [ ! -d "${VENV_DIR}" ]; then
        echo "Creating virtual environment at ${VENV_DIR}..."
        python3 -m venv --system-site-packages "${VENV_DIR}"
@@ -129,21 +174,21 @@ Your existing convention across `mic_arr_spatial`, `realtime_anc`, and `mic_arr_
        echo "Existing virtual environment found at ${VENV_DIR}."
    fi
 
-   echo "Installing / upgrading dependencies..."
+   echo "Installing / upgrading dependencies (--no-compile required for KiBot AST macros)..."
    "${VENV_DIR}/bin/pip" install --upgrade pip
-   "${VENV_DIR}/bin/pip" install -r "${SCRIPT_DIR}/requirements.txt"
+   "${VENV_DIR}/bin/pip" install --no-compile -r "${SCRIPT_DIR}/requirements.txt"
+   "${VENV_DIR}/bin/pip" install --no-compile --no-deps InteractiveHtmlBom
 
    echo "Verifying KiCad pcbnew + CAD libraries..."
    "${VENV_DIR}/bin/python" -c "
    import pcbnew
-   import kicad_sch_api
+   import kipy
    import kiutils
    import skidl
-   import kipy
-   print(f'pcbnew:        {pcbnew.Version()}')
-   print(f'kiutils:       {kiutils.__version__}')
-   print(f'skidl:         {skidl.__version__}')
-   print('KiCad Python environment verification SUCCESSFUL!')
+   print(f'pcbnew:  {pcbnew.Version()}')
+   print(f'kiutils: {kiutils.__version__}')
+   print(f'skidl:   {skidl.__version__}')
+   print('KiCad 10 Python environment verification SUCCESSFUL!')
    "
 
    echo "=== Setup complete! Activate with: source ${VENV_DIR}/bin/activate ==="
@@ -151,78 +196,59 @@ Your existing convention across `mic_arr_spatial`, `realtime_anc`, and `mic_arr_
 
 > [!TIP]
 > **Why `python3 -m venv --system-site-packages` instead of Conda?**
-> Avoid mixing `apt`-installed KiCad with a Conda Python environment—`apt`'s C++ `pcbnew` binary links against Ubuntu's `/usr/bin/python3.14` and system `wxWidgets`, which causes ABI errors inside Conda's Python binary. (If you ever worked on a Conda-only machine without `apt` access, you would instead install KiCad itself from `conda-forge` via `conda create -n kicad -c conda-forge kicad` so both `kicad-cli` and `pcbnew` share the Conda ABI.)
+> Avoid mixing `apt`-installed KiCad 10 with a Conda Python environment—`apt`'s C++ `pcbnew` binary links against Ubuntu's `/usr/bin/python3.14` and system `wxWidgets`, causing ABI errors inside Conda's isolated Python runtime.
 
-### <span style="color: #81A1C1;">**2.3 Install Visual Inspection, Autorouting & Fab Helpers**</span>
+### <span style="color: #81A1C1;">**2.4 Install Headless `Freerouting` & Initialize KiCad 10 Library Tables**</span>
 
-To let me visually inspect schematic sheets, silkscreen placement, and copper routing—and auto-route multi-net boards—install these CLI helpers:
-
-1. <span style="color: #EBCB8B;">**SVG-to-PNG rasterizer (`librsvg2-bin`)**</span>:
-   Your machine already has `/usr/bin/pdftoppm`, and KiCad 9's `kicad-cli pcb render` outputs 3D PNGs directly. Adding `rsvg-convert` allows crisp, arbitrary-DPI PNG conversion of 2D schematic and per-layer copper SVGs (`kicad-cli sch export svg` / `pcb export svg`):
+1. <span style="color: #EBCB8B;">**Download standalone `freerouting.jar` into `~/.local/share/freerouting/`**</span>:
    ```bash
-   sudo apt install librsvg2-bin
+   mkdir -p ~/.local/share/freerouting
+   curl -fL https://github.com/freerouting/freerouting/releases/latest/download/freerouting.jar \
+     -o ~/.local/share/freerouting/freerouting.jar
    ```
-2. <span style="color: #EBCB8B;">**Headless `Freerouting` CLI Autorouter (Standard 2–6 Layer Boards)**</span>:
-   `freerouting` is distributed as a portable Java `.jar` rather than an Ubuntu `apt` package:
-   - Install the headless Java runtime (`OpenJDK 25` on Ubuntu 26.04):
-     ```bash
-     sudo apt install default-jre-headless
-     ```
-   - Download the latest `freerouting-x.y.z.jar` release from GitHub into `~/.local/share/freerouting/freerouting.jar`.
-   - Workflow: Python `pcbnew.ExportSpecctraDSN()` exports `board.dsn` -> `java -Djava.awt.headless=true -jar freerouting.jar -de board.dsn -do board.ses` routes traces -> `pcbnew.ImportSpecctraSESSION()` writes copper tracks/vias back into `.kicad_pcb`.
-3. <span style="color: #EBCB8B;">**Optional Future Add-On for Dense FPGA / BGA Boards (`bbenchoff/OrthoRoute`)**</span>:
-   If a future board has high-pin-count FPGA BGA escapes or dense 6+ layer channel fanouts that stall CPU `Freerouting`, open-source `OrthoRoute` (`github.com/bbenchoff/OrthoRoute`) uses your NVIDIA GPU (`CUDA`/`CuPy`) over KiCad 9's IPC API to route dense Manhattan lattices.
-
-### <span style="color: #81A1C1;">**2.4 Initialize Global Library Tables & Run Smoke Verification**</span>
-
-Before running headless scripts for the very first time, KiCad needs its user config directory (`~/.config/kicad/9.0/`) populated with `sym-lib-table` and `fp-lib-table` pointing to `/usr/share/kicad/`:
-
-1. <span style="color: #EBCB8B;">**Initialize library tables**</span>:
-   Either launch the `kicad` GUI once and click *"Copy default global symbol/footprint library tables"* on the first-run prompt, <span style="color: #EBCB8B;">**or**</span> copy `/usr/share/kicad/template/sym-lib-table` and `/usr/share/kicad/template/fp-lib-table` directly into `~/.config/kicad/9.0/` via CLI (no GUI required):
+   `(Headless routing invocation: pcbnew.ExportSpecctraDSN() -> java -Djava.awt.headless=true -jar ~/.local/share/freerouting/freerouting.jar -de board.dsn -do board.ses -> pcbnew.ImportSpecctraSES().)`
+2. <span style="color: #EBCB8B;">**Initialize KiCad 10 global symbol & footprint library tables headlessly**</span>:
    ```bash
-   mkdir -p ~/.config/kicad/9.0
-   cp -n /usr/share/kicad/template/sym-lib-table ~/.config/kicad/9.0/
-   cp -n /usr/share/kicad/template/fp-lib-table ~/.config/kicad/9.0/
+   mkdir -p ~/.config/kicad/10.0
+   cp -n /usr/share/kicad/template/sym-lib-table ~/.config/kicad/10.0/
+   cp -n /usr/share/kicad/template/fp-lib-table ~/.config/kicad/10.0/
    ```
-2. <span style="color: #EBCB8B;">**Run a 4-point CLI smoke check**</span>:
-   ```bash
-   # 1. Verify CLI version (expect 9.0.8)
-   kicad-cli --version
 
-   # 2. Run setup_env.sh and verify pcbnew + requirements inside .venv
-   chmod +x setup_env.sh && ./setup_env.sh
+### <span style="color: #81A1C1;">**2.5 Run End-to-End CLI & MCP Smoke Verification**</span>
 
-   # 3. Verify global footprint & symbol tables exist
-   ls -l ~/.config/kicad/9.0/sym-lib-table ~/.config/kicad/9.0/fp-lib-table
+```bash
+# 1. Verify KiCad 10 CLI version (expect 10.0.x)
+kicad-cli --version
 
-   # 4. Verify SVG rasterizer, KiBot, and Java runtime (if installed)
-   rsvg-convert --version && .venv/bin/kibot --version && java -version
-   ```
+# 2. Bootstrap sw/common/.venv and verify pcbnew + kipy + KiBot
+chmod +x sw/common/setup_env.sh && ./sw/common/setup_env.sh
+sw/common/.venv/bin/kibot --version
+
+# 3. Verify global KiCad 10 symbol & footprint tables
+ls -l ~/.config/kicad/10.0/sym-lib-table ~/.config/kicad/10.0/fp-lib-table
+
+# 4. Verify SVG rasterizer and headless Freerouting JAR
+rsvg-convert --version && java -version && ls -lh ~/.local/share/freerouting/freerouting.jar
+```
 
 ---
 
-## <span style="color: #88C0D0;">**3. Setup Tiers & Capability Comparison**</span>
+## <span style="color: #88C0D0;">**3. Locked Toolchain Summary & Storage Footprint**</span>
 
-Both <span style="color: #EBCB8B;">**Minimal Core**</span> and <span style="color: #EBCB8B;">**Full Autonomous**</span> install the exact same <span style="color: #EBCB8B;">**KiCad 9.0.8**</span> core, 2D symbol/footprint libraries, `kicad-cli`, and `.venv` Python bindings (on your root NVMe, `245 GB` is currently free).
+### <span style="color: #81A1C1;">**3.1 Locked Component Matrix**</span>
 
-### <span style="color: #81A1C1;">**3.1 Side-by-Side Metric & Capability Matrix**</span>
+With `245 GB` free on the root NVMe (`/dev/nvme1n1p1`), all seven architectural decisions from [ai_pcb_pipeline_evaluation.md](ai_pcb_pipeline_evaluation.md) are locked into a single unified workstation profile (`~5.5 GB` total unpacked):
 
-| <span style="color: #EBCB8B;">**Metric / Capability**</span> | <span style="color: #EBCB8B;">**Minimal Core (`~765 MB`)**</span> | <span style="color: #EBCB8B;">**Full Autonomous (`~5.75 GB`)**</span> |
+| <span style="color: #EBCB8B;">**Layer**</span> | <span style="color: #EBCB8B;">**Locked Tool / Location**</span> | <span style="color: #EBCB8B;">**Primary Responsibility**</span> |
 | :--- | :--- | :--- |
-| <span style="color: #EBCB8B;">**Schematic Capture**</span> | Clean orthogonal `.kicad_sch` sheets via `kicad-sch-api` / `circuit-synth` + `SKiDL` ERC | Identical — clean orthogonal `.kicad_sch` sheets + `SKiDL` ERC |
-| <span style="color: #EBCB8B;">**2D Fab Outputs & Rules Checks**</span> | `kicad-cli` Gerbers, drills, BOM, CPL, and headless JSON ERC/DRC | Adds `KiBot` (`kibot.yaml`) + `InteractiveHtmlBom` for one-command JLCPCB-formatted BOM/CPL/Gerber ZIPs |
-| <span style="color: #EBCB8B;">**Copper Trace Routing**</span> | Explicit Python coordinate math (`pcbnew`) for regular arrays/breakouts, or manual GUI routing | Adds headless `Freerouting` (`~180 MB`, plus optional CUDA `OrthoRoute`) to auto-route multi-IC netlists to zero airwires |
-| <span style="color: #EBCB8B;">**Custom Part Sourcing**</span> | Stock KiCad libraries only; missing ICs/MEMS mics/connectors must be hand-generated from datasheets | Adds `easyeda2kicad` (`<5 MB`) to fetch verified symbols, footprints, and 3D models directly by JLCPCB/LCSC part number (`Cxxxx`) |
-| <span style="color: #EBCB8B;">**3D Renders & Mechanical `STEP`**</span> | Bare flat FR-4 PCB only (no 3D IC, header, or connector bodies in `.step` exports or `kicad-cli pcb render`) | Adds `kicad-packages3d` (`~4.8 GB` unpacked) for populated 3D raytraced collision/overhang audits and full enclosure `.step` assemblies |
-| <span style="color: #EBCB8B;">**Total Unpacked Disk Usage**</span> | `~765 MB` | `~5.75 GB` (`~85%` of the difference is `kicad-packages3d` alone) |
+| <span style="color: #EBCB8B;">**1. Core EDA & 3D Models**</span> | `KiCad 10.0.x` + `kicad-libraries` + `kicad-packages3d` (`ppa:kicad/kicad-10.0-releases`) | Native `.kicad_sch`/`.kicad_pcb` engine, assembly variants, `kicad-cli`, raytraced 3D PNGs, populated `.step` export |
+| <span style="color: #EBCB8B;">**2. Part Sourcing MCP**</span> | `pcbparts.dev` (`https://pcbparts.dev/mcp` in `~/.gemini/config/mcp_config.json`) + `easyeda2kicad` | Live JLCPCB Basic/Preferred ranking (`no_fee`), Mouser/DigiKey stock & lifecycle, pinouts, ~470 reference boards |
+| <span style="color: #EBCB8B;">**3. Hybrid Authoring**</span> | `mixelpixx/KiCAD-MCP-Server` (`~/.local/share/kicad-mcp-server`) + Python `pcbnew`/`kipy` (`sw/common/.venv`) | Clean `.kicad_sch` sheets & interactive MCP edits for one-off boards + deterministic Python math for parametric arrays |
+| <span style="color: #EBCB8B;">**4. Trace Autorouting**</span> | `Freerouting` CLI (`~/.local/share/freerouting/freerouting.jar` on `OpenJDK 25`) | Headless Specctra `.dsn` -> `.ses` multi-layer signal routing after critical clocks/power loops are locked |
+| <span style="color: #EBCB8B;">**5. Physics & Visual Audit**</span> | `aklofas/kicad-happy` (global `agy` plugin) + `kicad-cli` + `rsvg-convert` | Automated power-tree, divider math, RC, ESD, EMC, and SPICE checks alongside JSON ERC/DRC and 2D/3D PNG inspection |
+| <span style="color: #EBCB8B;">**6. Turnkey Fab Export**</span> | `KiBot` + `InteractiveHtmlBom` (`hw/common/` JLCPCB Standard PCBA profile) | Conservative `0.15 mm` (`6 mil`) / `0.3 mm` via rules, `JLC04161H-7628` 4L stackup, Gerbers + BOM + rotation-fixed CPL |
 
-### <span style="color: #81A1C1;">**3.2 Per-Add-On Storage Breakdown & Hybrid Option**</span>
+### <span style="color: #81A1C1;">**3.2 Deferred Optional Add-Ons**</span>
 
-| <span style="color: #EBCB8B;">**Add-On Component**</span> | <span style="color: #EBCB8B;">**Download / Unpacked Size**</span> | <span style="color: #EBCB8B;">**What You Lose If Omitted**</span> |
-| :--- | :--- | :--- |
-| `easyeda2kicad` + `kibot` + `InteractiveHtmlBom` | `~15 MB` / `~40 MB` | Instant LCSC `Cxxxx` part import, automated JLCPCB BOM/CPL column/rotation formatting, and HTML assembly map |
-| `default-jre-headless` + `freerouting.jar` | `~50 MB` / `~180 MB` | Automated multi-pass Specctra `.dsn` -> `.ses` trace routing for non-trivial netlists |
-| `kicad-packages3d` (`apt`) | `~361 MB` / `~4.8 GB` | Stock 3D component bodies in `kicad-cli pcb render` PNGs and mechanical `.step` exports |
-
-> [!NOTE]
-> **Lightweight Hybrid Option (`~970 MB` unpacked):** Because `easyeda2kicad`, `KiBot`, and `Freerouting` add roughly `220 MB` combined, skipping *only* `kicad-packages3d` gives you full autonomous schematic generation, LCSC part fetching, autorouting, and JLCPCB turnkey packaging in under `1 GB`.
+- <span style="color: #EBCB8B;">**`bbenchoff/OrthoRoute` (NVIDIA CUDA GPU Autorouter):**</span> Deferred until dense multi-layer fanouts (such as `mic_arr_v2`'s `64-mic` hub or FPGA BGA escapes) exceed CPU `Freerouting`.
+- <span style="color: #EBCB8B;">**`BackplaneWorks/Backplane` (`10.99` Fork):**</span> Intentionally skipped for now to guarantee 100% file-format compatibility across stock `KiCad 10.0.x` tools and repositories.

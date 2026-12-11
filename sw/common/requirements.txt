@@ -1,0 +1,6 @@
+kicad-python
+kiutils
+skidl
+easyeda2kicad
+lxml
+kibot
